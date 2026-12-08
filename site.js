@@ -6,15 +6,21 @@ if (filter) {
   const groups = document.querySelectorAll(".paper-group");
 
   function updatePapers() {
+    const showAll = filter.selectedIndex === 0;
     let count = 0;
     for (const group of groups) {
       let groupCount = 0;
-      for (const paper of group.querySelectorAll("[data-paper-type]")) {
-        const visible = filter.selectedIndex === 0 || filter.value === paper.dataset.paperType;
-        paper.hidden = !visible;
-        groupCount += Number(visible);
+      for (const initiative of group.querySelectorAll(".paper-initiative")) {
+        let initiativeCount = 0;
+        for (const paper of initiative.querySelectorAll("[data-paper-type]")) {
+          const visible = showAll || filter.value === paper.dataset.paperType;
+          paper.hidden = !visible;
+          initiativeCount += Number(visible);
+        }
+        initiative.hidden = !showAll && initiativeCount === 0;
+        groupCount += initiativeCount;
       }
-      group.hidden = groupCount === 0;
+      group.hidden = !showAll && groupCount === 0;
       count += groupCount;
     }
     status.textContent = count === 1 ? "1 result" : count + " results";
